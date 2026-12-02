@@ -119,6 +119,10 @@ def cleanup(days=30):
             "DELETE FROM product_events WHERE created_at<?",
             ((datetime.now(timezone.utc) - timedelta(days=90)).isoformat(),),
         )
+        conn.execute(
+            "DELETE FROM generation_usage WHERE created_at<?",
+            ((datetime.now(timezone.utc) - timedelta(days=2)).isoformat(),),
+        )
         conn.commit()
         live = {
             r[0]

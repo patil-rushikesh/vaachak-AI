@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 import evidence
 import insights
 from items import ItemIn, clean_item, public_item
+from validation import NonBlankText
 
 # main.py imports this module only after defining these, so the circular import is safe.
 from main import (
@@ -39,7 +40,7 @@ MAX_LESSON_ITEMS = 30
 
 # ----------------------------------------------------------------------------- models
 class CourseIn(BaseModel):
-    title: str = Field(min_length=1, max_length=120)
+    title: NonBlankText = Field(max_length=120)
     summary: str | None = Field(default=None, max_length=600)
     level: str = Field(default="A1", pattern=r"^(A1|A2|B1|B2|C1|C2)$")
     visibility: Literal["public", "classes"] = "public"
@@ -47,7 +48,7 @@ class CourseIn(BaseModel):
 
 
 class CoursePatch(BaseModel):
-    title: str | None = Field(default=None, min_length=1, max_length=120)
+    title: NonBlankText | None = Field(default=None, max_length=120)
     summary: str | None = Field(default=None, max_length=600)
     level: str | None = Field(default=None, pattern=r"^(A1|A2|B1|B2|C1|C2)$")
     visibility: Literal["public", "classes"] | None = None
@@ -55,11 +56,11 @@ class CoursePatch(BaseModel):
 
 
 class TitleIn(BaseModel):
-    title: str = Field(min_length=1, max_length=120)
+    title: NonBlankText = Field(max_length=120)
 
 
 class LessonIn(BaseModel):
-    title: str = Field(min_length=1, max_length=120)
+    title: NonBlankText = Field(max_length=120)
     intro: str | None = Field(default=None, max_length=2000)
     recording_id: int | None = None
     items: list[ItemIn] = Field(default_factory=list, max_length=MAX_LESSON_ITEMS)

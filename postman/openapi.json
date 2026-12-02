@@ -17284,7 +17284,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 80
+                "maxLength": 80,
+                "minLength": 1
               },
               {
                 "type": "null"

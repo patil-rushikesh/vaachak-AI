@@ -12,6 +12,7 @@ import ai
 import db
 import evidence
 import contracts
+import generation_budget
 from items import clean_item, ItemIn
 from main import GenerateIn, teacher_only, get_db
 
@@ -60,19 +61,7 @@ def enqueue(body: JobIn, user=Depends(teacher_only), conn=Depends(get_db)):
                 429,
                 "Two drafts are already being prepared. Review them before requesting more.",
             )
-        since = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-        total = conn.execute(
-            "SELECT count(*) FROM generation_jobs WHERE created_at>?", (since,)
-        ).fetchone()[0]
-        mine = conn.execute(
-            "SELECT count(*) FROM generation_jobs WHERE created_at>? AND user_id=?",
-            (since, user["id"]),
-        ).fetchone()[0]
-        if total >= int(os.getenv("VAACHAK_GENERATION_DAILY_JOBS", "50")) or mine >= 10:
-            raise HTTPException(
-                429,
-                "The draft-generation budget is reached. Existing practice and manual authoring are still available.",
-            )
+        generation_budget.reserve(conn, user["id"], key)
         conn.execute(
             "INSERT INTO generation_jobs(id,user_id,request_hash,payload,status,created_at) VALUES(?,?,?,?,?,?)",
             (key, user["id"], digest, json.dumps(payload), "queued", evidence.now()),

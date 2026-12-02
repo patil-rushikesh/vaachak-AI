@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from zoneinfo import ZoneInfo
 import evidence
 import hashlib
 import hmac
@@ -31,6 +30,7 @@ import feedback
 import insights
 import knowledge as kb
 import skills
+from validation import NonBlankText, progress_timezone
 from items import QUIZ_KINDS, ItemIn, clean_item, grade_quiz
 
 CATALOG = json.loads(
@@ -216,7 +216,7 @@ def public_user(u: sqlite3.Row) -> dict:
 
 # ----------------------------------------------------------------------------- models
 class Register(BaseModel):
-    name: str = Field(min_length=1, max_length=60)
+    name: NonBlankText = Field(max_length=60)
     email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=120)
     password: str = Field(min_length=8, max_length=128)
     role: Literal["teacher", "student", "learner"]
@@ -257,7 +257,7 @@ class KnowledgeReviewIn(BaseModel):
 
 
 class ClassIn(BaseModel):
-    name: str = Field(min_length=1, max_length=80)
+    name: NonBlankText = Field(max_length=80)
     standard: str | None = None
     section: str | None = Field(default=None, max_length=8)
     pincode: str | None = Field(default=None, pattern=r"^[1-9][0-9]{5}$")
@@ -272,7 +272,7 @@ class JoinIn(BaseModel):
 
 
 class AssignmentIn(BaseModel):
-    title: str = Field(min_length=1, max_length=120)
+    title: NonBlankText = Field(max_length=120)
     instructions: str | None = Field(default=None, max_length=500)
     due_at: str | None = None
     student_id: int | None = None
@@ -641,6 +641,8 @@ def upload_recording(
     user=Depends(teacher_only),
     conn: sqlite3.Connection = Depends(get_db),
 ):
+    if not title.strip():
+        raise HTTPException(422, "Title must not be blank.")
     name, mime = _save_upload(file, MAX_RECORDING)
     try:
         cur = conn.execute(
@@ -1216,7 +1218,7 @@ def summarize(conn, user_id: int, where: str = "", args: tuple = ()) -> dict:
         (user_id, *args),
     ).fetchall()
     tzrow = conn.execute("SELECT timezone FROM users WHERE id=?", (user_id,)).fetchone()
-    local_zone = ZoneInfo(tzrow["timezone"] if tzrow else "UTC")
+    local_zone = progress_timezone(tzrow["timezone"] if tzrow else "UTC")
     days: dict[str, list[int]] = defaultdict(list)
     issues: dict[str, int] = defaultdict(int)
     words: dict[tuple[str, str], int] = defaultdict(int)
@@ -1286,7 +1288,7 @@ def my_stats(user=Depends(learner_only), conn: sqlite3.Connection = Depends(get_
     out["due_count"] = len(insights.due_for_review(conn, user["id"]))
     out["classes"] = []
     for c in conn.execute(
-        "SELECT c.* FROM classes c JOIN enrollments e ON e.class_id=c.id WHERE e.student_id=?",
+        "SELECT c.* FROM classes c JOIN enrollments e ON e.class_id=c.id WHERE e.student_id=? AND c.archived=0",
         (user["id"],),
     ):
         todo = done = 0
@@ -1501,13 +1503,22 @@ def withdraw_knowledge(unit_id: str, body: KnowledgeReviewIn, user=Depends(teach
 def draft_items(body: GenerateIn, user=Depends(teacher_only), conn=Depends(get_db)):
     """Draft practice items for the teacher to review. Nothing is saved and no learner sees this."""
     evidence.limit(
-        conn, f"draft:{user['id']}", int(os.getenv("VAACHAK_DRAFTS_PER_MINUTE", "6"))
+        conn, f"ai-draft:{user['id']}", int(os.getenv("VAACHAK_DRAFTS_PER_MINUTE", "6"))
     )
     if not ai.configured():
         raise HTTPException(
             503,
             "AI is not set up on this computer. Add your key to vaachak.env, then restart.",
         )
+    import generation_budget
+
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        generation_budget.reserve(conn, user["id"], str(uuid.uuid4()))
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     drafted = ai.generate_items(
         body.topic, body.count, body.kinds, body.level, body.context
     )

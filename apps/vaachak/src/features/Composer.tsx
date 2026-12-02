@@ -43,43 +43,50 @@ export function Composer({ route, navigation: n }: any) {
   const draftId = useRef(p.draft?.id || Crypto.randomUUID());
   const draftRevision = useRef(p.draft?.revision || 0);
   const [draftMessage, setDraftMessage] = useState("");
+  const [savedSnapshot, setSavedSnapshot] = useState("");
   const recordings = useData("/recordings");
   const [generationJob, setGenerationJob] = useState(
     p.draft?.payload.generationJob || "",
   );
-  const draftSaving = useRef(false);
+  const draftWrites = useRef<Promise<void>>(Promise.resolve());
+  const pendingDraftWrites = useRef(0);
+  const publishing = useRef(false);
+  const context = { ...p };
+  delete context.draft;
+  const draftSnapshot = JSON.stringify({
+    title, intro, topic, items, due, recordingId, context, generationJob,
+  });
   async function saveDraft() {
-    if (draftSaving.current) return;
-    draftSaving.current = true;
+    if (publishing.current) return;
+    // Capture this render's editor state. Serialize writes so each request uses
+    // the revision returned by its predecessor, including edits made in flight.
+    const snapshot = draftSnapshot;
+    pendingDraftWrites.current += 1;
     setBusy(true);
     setError(null);
-    try {
-      const { draft, ...context } = p;
+    const work = draftWrites.current.then(async () => {
       const saved = await send(
         `/teacher/drafts/${draftId.current}`,
         {
           revision: draftRevision.current,
-          payload: {
-            title,
-            intro,
-            topic,
-            items,
-            due,
-            recordingId,
-            context,
-            generationJob,
-          },
+          payload: JSON.parse(snapshot),
         },
         "PUT",
       );
       draftRevision.current = saved.revision;
-      setDraftMessage("Draft saved. You can return from Saved work.");
+      setError(null);
+      setSavedSnapshot(snapshot);
       cache.invalidateQueries({ queryKey: ["/teacher/drafts"] });
+    });
+    // A rejected write must not strand the queue; its caller still sees the error.
+    draftWrites.current = work.catch(() => {});
+    try {
+      await work;
     } catch (e) {
       setError(e);
     } finally {
-      setBusy(false);
-      draftSaving.current = false;
+      pendingDraftWrites.current -= 1;
+      if (!publishing.current && pendingDraftWrites.current === 0) setBusy(false);
     }
   }
   useEffect(() => {
@@ -114,9 +121,15 @@ export function Composer({ route, navigation: n }: any) {
     generationJob,
   ]);
   async function save() {
+    if (publishing.current) return;
+    publishing.current = true;
+    let savedOrUncertain = false;
     setBusy(true);
     setError(null);
     try {
+      // Finish queued draft writes before publishing/deleting the draft. A late
+      // autosave must never recreate a draft after successful publication.
+      await draftWrites.current;
       items.forEach((item, index) => {
         const issue = validateItem(item);
         if (issue) throw new Error(`Task ${index + 1}: ${issue}`);
@@ -152,6 +165,7 @@ export function Composer({ route, navigation: n }: any) {
         },
         p.lessonId ? "PUT" : "POST",
       );
+      savedOrUncertain = true;
       setSaveUncertain(true);
       if (p.reason && p.studentId) {
         try {
@@ -175,9 +189,13 @@ export function Composer({ route, navigation: n }: any) {
       cache.invalidateQueries();
       n.goBack();
     } catch (e) {
-      if (e instanceof ApiError && e.status === 0) setSaveUncertain(true);
+      if (e instanceof ApiError && (e.status === 0 || e.status >= 500)) {
+        savedOrUncertain = true;
+        setSaveUncertain(true);
+      }
       setError(e);
     } finally {
+      publishing.current = savedOrUncertain;
       setBusy(false);
     }
   }
@@ -206,9 +224,11 @@ export function Composer({ route, navigation: n }: any) {
         onPress={saveDraft}
       />
       <Label muted>
-        {draftMessage ||
-          "Edits save after a short pause. Check for a saved confirmation before leaving."}
+        {savedSnapshot === draftSnapshot
+          ? "Draft saved. You can return from Saved work."
+          : "Changes are not saved yet. Edits save after a short pause; wait for confirmation before leaving."}
       </Label>
+      {draftMessage ? <Label muted>{draftMessage}</Label> : null}
       {saveUncertain && (
         <Card>
           <Label>

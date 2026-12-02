@@ -9,6 +9,8 @@ import logging
 from pathlib import Path
 import re
 import tempfile
+import threading
+import time
 
 from fastapi import HTTPException
 from fastapi.responses import FileResponse
@@ -46,23 +48,24 @@ def _key(name):
     return name
 
 
-def _client():
+def _client(*, probe=False):
     import boto3
     from botocore.config import Config
     return boto3.client('s3', endpoint_url=os.environ['AWS_ENDPOINT_URL_S3'],
         aws_access_key_id=os.environ['AWS_ACCESS_KEY_ID'],
         aws_secret_access_key=os.environ['AWS_SECRET_ACCESS_KEY'],
         region_name=os.getenv('AWS_REGION', 'us-east-2'),
-        config=Config(signature_version='s3v4', connect_timeout=10, read_timeout=30,
-                      retries={'max_attempts': 2, 'mode': 'standard'},
+        config=Config(signature_version='s3v4', connect_timeout=1 if probe else 10,
+                      read_timeout=1 if probe else 30,
+                      retries={'max_attempts': 0 if probe else 2, 'mode': 'standard'},
                       s3={'addressing_style': 'path'},
                       request_checksum_calculation='when_required', response_checksum_validation='when_required'))
 
 
 @contextmanager
-def _service():
+def _service(*, probe=False):
     from botocore.exceptions import BotoCoreError, ClientError
-    client = _client()
+    client = _client(probe=True) if probe else _client()
     try:
         yield client, os.environ['VAACHAK_AUDIO_BUCKET']
     except ClientError as exc:
@@ -73,6 +76,47 @@ def _service():
         raise StorageUnavailable('Audio storage is temporarily unavailable.') from None
     finally:
         client.close()
+
+
+_readiness_lock = threading.Lock()
+_readiness_cache = None
+
+
+def check_ready():
+    """Check writable local audio storage and bounded, cached bucket access.
+
+    Cache successes for 30 seconds and failures for 5 seconds. Cache identity
+    includes configuration so a changed bucket/credential is checked immediately.
+    No learner audio is read, written, or disclosed by the remote probe.
+    """
+    global _readiness_cache
+    try:
+        with tempfile.TemporaryFile(dir=db.data_dir() / 'audio') as probe_file:
+            probe_file.write(b'ready')
+            probe_file.flush()
+    except OSError:
+        raise StorageUnavailable('Audio storage is temporarily unavailable.') from None
+    if not remote():
+        return
+    identity = tuple(os.getenv(key, '') for key in (
+        'AWS_ENDPOINT_URL_S3', 'VAACHAK_AUDIO_BUCKET', 'AWS_REGION',
+        'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY',
+    ))
+    with _readiness_lock:
+        now = time.monotonic()
+        if _readiness_cache and _readiness_cache[0] == identity and now < _readiness_cache[1]:
+            available = _readiness_cache[2]
+        else:
+            try:
+                with _service(probe=True) as (client, bucket):
+                    client.head_bucket(Bucket=bucket)
+                available = True
+            except Exception:
+                # Provider exceptions can contain endpoint and credential details.
+                available = False
+            _readiness_cache = (identity, time.monotonic() + (30 if available else 5), available)
+    if not available:
+        raise StorageUnavailable('Audio storage is temporarily unavailable.')
 
 
 def put(name, data, mime):

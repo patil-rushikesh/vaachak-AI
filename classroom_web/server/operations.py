@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 import db
 import audio_store
 import evidence
+from validation import NonBlankText
 from main import (
     current_user,
     learner_only,
@@ -84,7 +85,7 @@ def dispute(
 
 
 class Preferences(BaseModel):
-    timezone: str | None = Field(None, max_length=80)
+    timezone: NonBlankText | None = Field(None, max_length=80)
     language: Literal["en", "mr", "hi"] | None = None
     research_consent: bool | None = None
 
@@ -99,7 +100,7 @@ def update_preferences(
     body: Preferences, user=Depends(current_user), conn=Depends(get_db)
 ):
     values = body.model_dump(exclude_none=True)
-    if body.timezone:
+    if body.timezone is not None:
         try:
             ZoneInfo(body.timezone)
         except (ZoneInfoNotFoundError, ValueError):
@@ -464,7 +465,7 @@ def archive_lesson(
 
 
 class AssignmentPatch(BaseModel):
-    title: str | None = Field(None, min_length=1, max_length=120)
+    title: NonBlankText | None = Field(None, max_length=120)
     instructions: str | None = Field(None, max_length=500)
     due_at: datetime | None = None
 
@@ -515,12 +516,14 @@ def ready(conn=Depends(get_db)):
     decoder = bool(shutil.which("ffprobe"))
     if not writable or not decoder:
         raise HTTPException(503, "Storage or media decoder is unavailable.")
+    audio_store.check_ready()
     return {
         "ok": True,
         "schema_version": conn.execute(
             "SELECT max(version) FROM schema_migrations"
         ).fetchone()[0],
         "storage": True,
+        "storage_mode": "s3" if audio_store.remote() else "local",
         "media_decoder": True,
         "provider_check": "configuration_only",
     }

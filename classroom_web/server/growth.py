@@ -308,7 +308,7 @@ def put_draft(
     raw = json.dumps(body.payload)
     if len(raw.encode()) > 100000:
         raise HTTPException(413, "Draft is too large.")
-    evidence.limit(conn, f"draft:{user['id']}", 60)
+    evidence.limit(conn, f"editor-draft:{user['id']}", 60)
     key = str(draft_id)
     conn.execute("BEGIN IMMEDIATE")
     try:

@@ -127,7 +127,15 @@ def init(url):
             conn.raw.execute(Path(__file__).with_name('postgres_schema.sql').read_text())
         else:
             version = conn.execute('SELECT max(version) FROM schema_migrations').fetchone()[0]
-            if version != 7:
+            if version not in (7, 8):
                 raise RuntimeError('Unsupported Postgres schema version; run the matching release migration.')
+            # Post-baseline migrations use portable SQL and run under the same
+            # advisory lock/transaction as fresh initialization.
+            from growth_migrations import MIGRATIONS
+            for number, statements in sorted(MIGRATIONS):
+                if number > version:
+                    for statement in statements:
+                        conn.execute(statement)
+                    conn.execute('INSERT INTO schema_migrations(version) VALUES(?)', (number,))
         from knowledge_seed import install
         install(conn)

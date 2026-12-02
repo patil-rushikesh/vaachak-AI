@@ -58,6 +58,15 @@ MIGRATIONS = [
             "UPDATE practice_sessions SET completed=(position>=json_array_length(items)) WHERE id IN (SELECT practice_session_id FROM attempts WHERE json_extract(result,'$.evaluation_status')='unscored')",
         ],
     ),
+    (
+        8,
+        [
+            "CREATE TABLE generation_usage(id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, created_at TEXT NOT NULL)",
+            "CREATE INDEX ix_generation_usage_time ON generation_usage(created_at,user_id)",
+            "INSERT INTO generation_usage(id,user_id,created_at) SELECT id,user_id,created_at FROM generation_jobs",
+            "UPDATE users SET timezone='UTC' WHERE trim(timezone)=''",
+        ],
+    ),
 ]
 
 

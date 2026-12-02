@@ -55,7 +55,9 @@ def _clean_item(i: ItemIn) -> dict:
         }
     if i.kind in QUIZ_KINDS:
         stem = (i.text if i.kind == "listen" else i.prompt) or ""
-        opts = [o.strip() for o in (i.options or []) if o and o.strip()]
+        opts = [o.strip() for o in (i.options or [])]
+        if any(not option for option in opts):
+            raise HTTPException(422, "Answer options must not be blank.")
         if not stem.strip():
             raise HTTPException(
                 422,
