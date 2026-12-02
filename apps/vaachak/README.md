@@ -6,7 +6,7 @@ One Expo SDK 57 / React Native / TypeScript app for **iOS, Android and web**. Th
 
 Recorded 11 October 2026: Render/Neon API and Vercel web are deployed; signed Android 1.0.0/code 2 is available and passed hosted emulator smoke. iPhone distribution uses the hosted Safari web app; no native IPA was produced. See [current implementation](../../docs/IMPLEMENTATION_STATUS.md) and [verification](../../docs/VERIFICATION.md).
 
-Use the [Render + Vercel + mobile release guide](../../deploy/backend/README.md). Vercel must use this directory as its project root. Set the actual HTTPS backend origin in both Vercel and the EAS production environment before building. `npm run build:release:web` validates the web release configuration. The EAS `apk` profile produces a shareable Android APK; iOS `preview` requires registered devices and Apple signing.
+Use the [Render + Vercel + mobile release guide](../../deploy/backend/README.md). Vercel must use this directory as its project root. Set the actual HTTPS backend origin in both Vercel and the EAS production environment before building. `npm run build:release:web` validates the web release configuration, clears Metro's cache, and verifies that the configured API origin is embedded in the output. The EAS `apk` profile produces a shareable Android APK; iOS `preview` requires registered devices and Apple signing.
 
 ## Run locally
 
