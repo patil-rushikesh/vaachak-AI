@@ -1,0 +1,102 @@
+{
+  "recorded_at": "2026-12-02T15:35:06.509027+00:00",
+  "validated_code_commit": "039f968ea89974e8f92593d7d38090a9b9d5573b",
+  "application_validation_commit": "8759cdc",
+  "scope": "Eight reported bugs plus a release-cache bug discovered during QA",
+  "method": "Clean detached checkout with clean npm ci, disposable SQLite/PostgreSQL databases, synthetic accounts/audio, and mocked external AI/storage responses.",
+  "fixes": [
+    "Serialize teacher draft saves, preserve edits made during a slow save, and show saved state only for the current snapshot.",
+    "Reject blank quiz options without changing the correct answer index.",
+    "Reject blank/invalid timezones, repair existing blank preferences in migration 8, and protect progress reads from legacy invalid values.",
+    "Separate editor autosave and synchronous AI rate-limit buckets.",
+    "Share an atomic persisted rolling 24-hour generation budget across synchronous and queued drafts; preserve prior job usage on upgrade.",
+    "Probe writable local audio storage and bounded, cached S3 HeadBucket readiness; sanitize outage errors.",
+    "Exclude archived classes from active learner statistics and restore them consistently.",
+    "Trim and reject blank required names/titles across class, course, unit, lesson, assignment, registration and recording boundaries.",
+    "Clear Metro cache before release export and refuse bundles missing the configured API origin."
+  ],
+  "results": {
+    "backend_sqlite": {
+      "passed": 242,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend_postgresql_18": {
+      "passed": 241,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "SQLite-only backup format test"
+    },
+    "new_backend_regressions": 41,
+    "browser_e2e": {
+      "passed": 84,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 2,
+      "projects": [
+        "desktop",
+        "mobile-web"
+      ],
+      "skip_reason": "Opt-in live-provider scenario on both projects"
+    },
+    "new_browser_regressions": 10,
+    "postman": {
+      "operations": 100,
+      "requests": 117,
+      "assertions": 124,
+      "failures": 0
+    },
+    "frontend_unit": {
+      "passed": 41,
+      "failed": 0
+    },
+    "content_tooling": {
+      "passed": 12,
+      "failed": 0,
+      "curriculum_validation": "passed"
+    },
+    "typescript": "passed",
+    "api_contract": {
+      "operations": 100,
+      "result": "passed"
+    },
+    "lint": {
+      "errors": 0,
+      "warnings": 11,
+      "note": "Existing warnings in unchanged code remain."
+    },
+    "platform_exports": {
+      "web": "passed",
+      "android": "passed",
+      "ios": "passed"
+    },
+    "release_web": {
+      "result": "passed",
+      "warm_cache_regression": "Reproduced stale origin, verified changed release embeds the new configured origin, and intercepted browser login confirms routing without accessing cloud services."
+    },
+    "upgrade_and_concurrency": "Version 7-to-8 upgrade/backfill/idempotency and concurrent shared-budget admission pass on SQLite and PostgreSQL."
+  },
+  "existing_dependency_findings": {
+    "lockfile_changed": false,
+    "expo_doctor": {
+      "passed": 20,
+      "total": 21,
+      "failed_check": "Nine existing SDK patch version mismatches"
+    },
+    "npm_audit": {
+      "moderate": 15,
+      "high": 7,
+      "critical": 1,
+      "total": 23
+    }
+  },
+  "limitations": [
+    "Physical-device native execution, signing and live paid AI calls were not exercised.",
+    "Cloud storage outage paths use deterministic mocks plus a real boto3 client against a disposable local HTTP service.",
+    "Local Docker daemon unavailable; repository Linux/container CI is checked on the staging branch before main is updated."
+  ],
+  "preserved_local_work": [
+    "classroom_web/server/ai.py",
+    "classroom_web/tests/test_provider_validation.py"
+  ]
+}
