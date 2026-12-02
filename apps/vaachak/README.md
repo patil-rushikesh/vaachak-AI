@@ -2,6 +2,18 @@
 
 One Expo SDK 57 / React Native / TypeScript app for **iOS, Android and web**. This isolated directory owns its dependencies, theme, features, tests and web container. It uses the existing FastAPI backend; no provider secret belongs in this app.
 
+## Reply Studio
+
+Open Today or the free guest sample to practise a two-minute message. The starting scene rotates daily. Write a reply, use a cue and a worked example to revise it, then compare the drafts. Drafts stay in memory for the session. A browser with an available English model can generate a cue using the [on-device Prompt API](https://developer.chrome.com/docs/ai/prompt-api). Other devices use the bundled guide. The feature requires no API key or additional package.
+
+### Conversation rehearsal
+
+Choose **Practise a conversation** in Reply Studio. Interview practice, Talk it through and Chat repair each have an opening turn, a follow-up and a fresh scenario. Learners can record and replay a take in the interview and speaking tracks. Audio is temporary and stays on the device. Generated coaching uses typed words. The worked example appears after the learner attempts the new scenario.
+
+For real model practice on a local computer, start Ollama with the installed `qwen2.5:3b` model (`ollama pull qwen2.5:3b` once if needed). Run `EXPO_PUBLIC_LOCAL_REHEARSAL=1 npm run dev:web` from this directory and open localhost. The local build sends typed rehearsal turns to Ollama on port 11434. The default build uses the browser model when available. Both paths use the bundled prompts and cues if inference fails or takes longer than ten seconds.
+
+To verify real inference on a running local build, set `E2E_LOCAL_REHEARSAL=1` and `E2E_BASE_URL` to its localhost origin, then run `npm run test:e2e -- local-model.spec.ts`. The test reads the real model response and checks that the learner sees it in each rehearsal.
+
 ## Release deployment
 
 Recorded 11 October 2026: Render/Neon API and Vercel web are deployed; signed Android 1.0.0/code 2 is available and passed hosted emulator smoke. iPhone distribution uses the hosted Safari web app; no native IPA was produced. See [current implementation](../../docs/IMPLEMENTATION_STATUS.md) and [verification](../../docs/VERIFICATION.md).
@@ -107,7 +119,7 @@ Browser tests require a **disposable** backend on port 8002, an exported app ser
 
 ```sh
 # Repository root, separate terminal. Explicit blanks prevent loading a real provider key.
-VAACHAK_DATA=/tmp/vaachak-frontend-e2e GROQ_API_KEY='' VAACHAK_GROQ_KEY='' \
+VAACHAK_DATA=/tmp/vaachak-frontend-e2e VAACHAK_AUTH_PER_MINUTE=1000 GROQ_API_KEY='' VAACHAK_GROQ_KEY='' \
  PYTHONPATH=classroom_web/server .venv313/bin/python -m uvicorn main:app --port 8002
 # apps/vaachak, separate terminal
 npm run build:web

@@ -1,3 +1,4 @@
+import { ReplyStudio } from "./ReplyStudio";
 import { attemptScoreLabel } from "./attemptScore";
 import React, { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
@@ -57,47 +58,19 @@ export function Today({ navigation: n }: any) {
       </Row>
       <View style={{ flexDirection: wide ? "row" : "column", gap: 22 }}>
         <View style={{ flex: 2, gap: 22 }}>
-          <Card
-            style={{
-              backgroundColor: c.green,
-              borderColor: c.green,
-              padding: 30,
-              overflow: "hidden",
-            }}
-          >
-            <Pill text="YOUR DAILY MOMENT" />
-            <Title>
-              <Label
-                style={{
-                  fontSize: 32,
-                  lineHeight: 40,
-                  fontWeight: "800",
-                  color: "white",
-                }}
-              >
-                A small step today.{"\n"}A stronger voice tomorrow.
-              </Label>
-            </Title>
-            <Label style={{ color: "#DBECDC", maxWidth: 460 }}>
-              Make a little time for English. Pick a task, try it out, and
-              discover what to practise next.
-            </Label>
-            <Row>
-              <Button
-                title={
-                  review.data?.items?.length
-                    ? "Start your review"
-                    : "Find my next practice"
-                }
-                kind="secondary"
-                icon="arrow-forward"
-                onPress={() =>
-                  n.navigate(review.data?.items?.length ? "Review" : "Practice")
-                }
-              />
-              <Ionicons name="leaf" size={65} color={c.lime} />
-            </Row>
-          </Card>
+          <ReplyStudio />
+          <Button
+            title={
+              review.data?.items?.length
+                ? "Start your review"
+                : "Find my next practice"
+            }
+            kind="secondary"
+            icon="arrow-forward"
+            onPress={() =>
+              n.navigate(review.data?.items?.length ? "Review" : "Practice")
+            }
+          />
           <QueryState query={courses}>
             {(data) =>
               data.mine.length ? (

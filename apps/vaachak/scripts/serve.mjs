@@ -62,7 +62,13 @@ http
       "Content-Type",
       types[path.extname(target)] || "application/octet-stream",
     );
-    fs.createReadStream(target).pipe(res);
+    const stream = fs.createReadStream(target);
+    stream.on("error", () => {
+      if (res.headersSent) return res.destroy();
+      res.writeHead(503, { "Content-Type": "text/plain", "Retry-After": "1" });
+      res.end("The preview is rebuilding. Refresh in a moment.");
+    });
+    stream.pipe(res);
   })
   .listen(port, "127.0.0.1", () =>
     console.log(`Vaachak web: http://localhost:${port}`),

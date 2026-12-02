@@ -1,3 +1,4 @@
+import { ReplyStudio } from "./ReplyStudio";
 import { GuestPractice } from "./GuestPractice";
 import React, { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
@@ -58,7 +59,10 @@ export function AuthScreen() {
   return (
     <Page>
       {sample ? (
-        <GuestPractice close={() => setSample(false)} />
+        <>
+          <GuestPractice close={() => setSample(false)} />
+          <ReplyStudio />
+        </>
       ) : (
         <Button
           title="Try a free 2-minute sample"

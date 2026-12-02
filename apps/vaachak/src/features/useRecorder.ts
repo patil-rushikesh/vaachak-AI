@@ -13,6 +13,7 @@ export function useRecorder() {
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const state = useAudioRecorderState(recorder);
   const [uri, setUri] = useState<string | null>(null);
+  const mounted = useRef(true);
   const lastUri = useRef<string | null>(null);
   const remove = (path: string | null) => {
     if (path) {
@@ -27,24 +28,33 @@ export function useRecorder() {
   async function stop() {
     await recorder.stop();
     lastUri.current = recorder.uri;
-    setUri(recorder.uri);
+    if (mounted.current) setUri(recorder.uri);
+    else remove(recorder.uri);
     await setAudioModeAsync({
       allowsRecording: false,
       playsInSilentMode: true,
     });
   }
   useEffect(() => {
+    mounted.current = true;
     const listener = AppState.addEventListener("change", (next) => {
       if (next !== "active" && recorder.isRecording)
         void stop().catch(() => {});
     });
     return () => {
+      mounted.current = false;
       listener.remove();
       try {
         if (recorder.isRecording)
           void recorder
             .stop()
-            .then(() => remove(lastUri.current))
+            .then(async () => {
+              remove(recorder.uri);
+              await setAudioModeAsync({
+                allowsRecording: false,
+                playsInSilentMode: true,
+              });
+            })
             .catch(() => {});
         else remove(lastUri.current);
       } catch {
@@ -58,6 +68,7 @@ export function useRecorder() {
     duration: state.durationMillis,
     async start() {
       const p = await AudioModule.requestRecordingPermissionsAsync();
+      if (!mounted.current) return;
       if (!p.granted)
         throw new Error(
           "Microphone access is off. Enable it in device settings, or use typed practice.",
@@ -68,8 +79,23 @@ export function useRecorder() {
       });
       remove(uri);
       setUri(null);
-      await recorder.prepareToRecordAsync();
-      recorder.record();
+      try {
+        if (mounted.current) await recorder.prepareToRecordAsync();
+        if (mounted.current) {
+          recorder.record();
+          return;
+        }
+      } catch (error) {
+        await setAudioModeAsync({
+          allowsRecording: false,
+          playsInSilentMode: true,
+        });
+        throw error;
+      }
+      await setAudioModeAsync({
+        allowsRecording: false,
+        playsInSilentMode: true,
+      });
     },
     stop,
     clear() {

@@ -38,15 +38,17 @@ export function useRecorder() {
     blob.current = null;
     setUri(null);
   };
-  useEffect(
-    () => () => {
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       active.current?.state === "recording" && active.current.stop();
       stream.current?.getTracks().forEach((t) => t.stop());
       clearInterval(timer.current);
       if (url.current) URL.revokeObjectURL(url.current);
-    },
-    [],
-  );
+    };
+  }, []);
   return {
     uri,
     recording,
@@ -67,14 +69,24 @@ export function useRecorder() {
           "Microphone access is off. Allow it in browser settings or choose typed practice.",
         );
       }
-      const rec = new MediaRecorder(stream.current);
+      if (!mounted.current) {
+        stream.current.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      let rec: MediaRecorder;
+      try {
+        rec = new MediaRecorder(stream.current);
+        rec.start();
+      } catch (error) {
+        stream.current.getTracks().forEach((track) => track.stop());
+        throw error;
+      }
       active.current = rec;
       const chunks: Blob[] = [];
       rec.ondataavailable = (e) => {
         if (e.data.size) chunks.push(e.data);
       };
       (rec as any).chunks = chunks;
-      rec.start();
       setRecording(true);
       setDuration(0);
       const start = Date.now();
@@ -94,6 +106,7 @@ export function useRecorder() {
       const ctx = new AudioContext();
       try {
         const audio = await ctx.decodeAudioData(await encoded.arrayBuffer());
+        if (!mounted.current) return;
         const samples = new Float32Array(audio.length);
         for (let c = 0; c < audio.numberOfChannels; c++) {
           const channel = audio.getChannelData(c);
