@@ -272,7 +272,7 @@ def test_the_model_cannot_correct_an_accent(monkeypatch):
 def test_generated_items_are_checked_before_a_teacher_sees_them(monkeypatch):
     """Anything the model drafts must survive the same validator a teacher's own input does."""
     drafted = {"items": [
-        {"kind": "choice", "prompt": "She ___ to school.", "options": ["go", "goes"], "correct": 1, "explain": "Add s."},
+        {"kind": "choice", "prompt": "She ___ to school.", "options": ["go", "goes", "going", "gone"], "correct": 1, "explain": "Add s."},
         {"kind": "fill", "prompt": "no blank in this one", "options": ["a", "b"], "correct": 0},   # invalid
         {"kind": "choice", "prompt": "Pick one", "options": ["same", "SAME"], "correct": 0},        # duplicate options
         {"kind": "choice", "prompt": "Out of range", "options": ["a", "b"], "correct": 7},          # bad key
@@ -356,3 +356,73 @@ def test_a_400_that_is_not_about_json_still_moves_to_the_next_model(monkeypatch)
     wire(monkeypatch, handler)
     assert ai.coach("free", None, "he like music")["score"] == 72
     assert calls[0] == ai.CHAT_MODELS[0] and calls[-1] != ai.CHAT_MODELS[0]
+
+
+def test_passage_draft_validates_answers_formats_and_repeated_option_sets(monkeypatch):
+    passage = "Meera found a folded map in the library. She followed its ink trail to a locked cupboard and asked the librarian for its key."
+    quiz = {"kind": "choice", "prompt": "Where did Meera find the map?",
+            "options": ["Station", "Library", "Market", "Cupboard"], "answer": "Library",
+            "evidence": "Meera found a folded map in the library.",
+            "explain": "The first sentence places the map in the library."}
+    raw = {"passage": passage, "items": [
+        {**quiz, "correct": 0}, {**quiz, "answer": "Notebook"},
+        {**quiz, "options": ["Option A", "Option B", "Option C", "Option D"], "answer": "Option A"},
+        {"kind": "read", "text": "Read something else."}, quiz, quiz,
+        {**quiz, "prompt": "Which place?", "options": list(reversed(quiz["options"]))},
+    ]}
+    wire(monkeypatch, chat_reply(json.dumps(raw)))
+    result = ai.generate_items("Reading comprehension", count=3)
+    assert len(result) == 1
+    item = result[0]
+    assert item["passage"] == passage
+    assert item["correct"] == 1 and "answer" not in item
+    import items
+    assert items.grade_quiz(item, 1)["score"] == 100
+    assert items.grade_quiz(item, 0)["score"] == 0
+    assert "correct" not in items.public_item(item)
+    assert "explain" not in items.public_item(item)
+    assert items.public_item(item)["passage"] == passage
+
+
+def test_comprehension_requires_a_passage_and_respects_explicit_formats(monkeypatch):
+    text = {"kind": "read", "text": "Read aloud slowly."}
+    wire(monkeypatch, chat_reply(json.dumps({"items": [text]})))
+    assert ai.generate_items("Reading comprehension", count=1) == []
+    assert ai.generate_items("Reading comprehension", count=1, kinds=["read"]) == [text]
+
+def test_generated_key_matches_shuffled_answer_and_rejects_duplicate_distractors(monkeypatch):
+    monkeypatch.setattr(ai.secrets, "randbelow", lambda size: 2)
+    question = {"kind": "choice", "prompt": "Which planet is closest to the Sun?",
+                "answer": "Mercury", "distractors": ["Venus", "Mars", "Earth"],
+                "explain": "Mercury orbits closest to the Sun."}
+    seen = wire(monkeypatch, chat_reply(json.dumps({"items": [question]})))
+    item, = ai.generate_items("Solar system", count=1, kinds=["choice"])
+    assert item["correct"] == 2 and item["options"][2] == "Mercury"
+    schema = json.loads(seen[0].content)["response_format"]["json_schema"]["schema"]
+    assert "distractors" in schema["properties"]["items"]["items"]["required"]
+    assert ai._generated_item({**question, "distractors": ["Venus", " mercury ", "Mars"]}, ["choice"], None) is None
+    assert ai._generated_item({**question, "evidence": "Invented quote"}, ["choice"], "A real passage.", True) is None
+
+
+def test_existing_editor_tasks_are_excluded_before_returning_a_queued_or_immediate_draft(monkeypatch):
+    old = {"kind": "free", "prompt": "Write a new ending."}
+    fresh = {"kind": "free", "prompt": "Reveal the conflict through dialogue."}
+    context = '\nExisting tasks to avoid (JSON):\n' + json.dumps([{"stem": old["prompt"], "options": []}])
+    wire(monkeypatch, chat_reply(json.dumps({"items": [old, fresh]})))
+    assert ai.generate_items("Story writing", 1, context=context) == [fresh]
+
+
+def test_generated_read_requires_actual_text_and_choice_must_not_list_answers_in_stem():
+    assert ai._generated_item({"kind": "read", "text": "Read the passage aloud."}, ["read"], None) is None
+    raw = {"kind": "choice", "prompt": "Which is correct? The panels use sunlight. The panels use rainfall.",
+           "options": ["The panels use sunlight.", "The panels use rainfall.", "Wind", "Snow"],
+           "correct": 0, "explain": "Solar panels turn sunlight into electricity."}
+    assert ai._generated_item(raw, ["choice"], None) is None
+
+
+
+def test_a_question_referencing_an_absent_passage_is_rejected():
+    question = {"kind": "choice", "prompt": "According to the passage, where did the family go?",
+                "answer": "A lake", "distractors": ["A beach", "A farm", "A park"],
+                "explain": "The family went to the lake."}
+    assert ai._generated_item(question, ["choice"], None) is None

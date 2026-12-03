@@ -1,3 +1,4 @@
+import { appendGenerated, assignmentDraftRequest } from "./assignmentDraft";
 import * as Crypto from "expo-crypto";
 import React, { useEffect, useRef, useState } from "react";
 import { Switch, View } from "react-native";
@@ -29,6 +30,8 @@ export function Composer({ route, navigation: n }: any) {
   const [title, setTitle] = useState(p.draft?.payload.title || ""),
     [intro, setIntro] = useState(p.draft?.payload.intro || ""),
     [topic, setTopic] = useState(p.draft?.payload.topic || p.topic || ""),
+    [level, setLevel] = useState<string>(p.draft?.payload.level || "A1"),
+    [generating, setGenerating] = useState(false),
     [items, setItems] = useState<(Item & { reviewed?: boolean })[]>(
       p.draft?.payload.items || [],
     ),
@@ -54,7 +57,15 @@ export function Composer({ route, navigation: n }: any) {
   const context = { ...p };
   delete context.draft;
   const draftSnapshot = JSON.stringify({
-    title, intro, topic, items, due, recordingId, context, generationJob,
+    title,
+    intro,
+    topic,
+    level,
+    items,
+    due,
+    recordingId,
+    context,
+    generationJob,
   });
   async function saveDraft() {
     if (publishing.current) return;
@@ -86,7 +97,8 @@ export function Composer({ route, navigation: n }: any) {
       setError(e);
     } finally {
       pendingDraftWrites.current -= 1;
-      if (!publishing.current && pendingDraftWrites.current === 0) setBusy(false);
+      if (!publishing.current && pendingDraftWrites.current === 0)
+        setBusy(false);
     }
   }
   useEffect(() => {
@@ -113,6 +125,7 @@ export function Composer({ route, navigation: n }: any) {
     title,
     intro,
     topic,
+    level,
     items,
     due,
     recordingId,
@@ -120,6 +133,26 @@ export function Composer({ route, navigation: n }: any) {
     saveUncertain,
     generationJob,
   ]);
+  function generationRequest(count: number) {
+    return assignmentDraftRequest(
+      topic,
+      Math.min(p.reason ? 1 : count, 20 - items.length),
+      level,
+      title,
+      intro,
+      p.followUpFocus,
+      items,
+    );
+  }
+  function importDraft(draft: Item[]) {
+    const added = appendGenerated(items, draft).length - items.length;
+    setItems((current) => appendGenerated(current, draft));
+    setDraftMessage(
+      added
+        ? `Drafted ${added} new ${added === 1 ? "task" : "tasks"} for review.`
+        : "These questions are already in the draft. Try another focus.",
+    );
+  }
   async function save() {
     if (publishing.current) return;
     publishing.current = true;
@@ -138,7 +171,12 @@ export function Composer({ route, navigation: n }: any) {
       let deadline: string | null = null;
       if (due) {
         const date = new Date(due + "T23:59:00");
-        if (Number.isNaN(date.getTime()))
+        if (
+          !/^\d{4}-\d{2}-\d{2}$/.test(due) ||
+          Number.isNaN(date.getTime()) ||
+          date.getMonth() + 1 !== Number(due.slice(5, 7)) ||
+          date.getDate() !== Number(due.slice(8))
+        )
           throw new Error("Enter a date in YYYY-MM-DD format.");
         deadline = date.toISOString();
       }
@@ -199,7 +237,12 @@ export function Composer({ route, navigation: n }: any) {
       setBusy(false);
     }
   }
-  if (loading) return <Page><Label>Loading lesson…</Label></Page>;
+  if (loading)
+    return (
+      <Page>
+        <Label>Loading lesson…</Label>
+      </Page>
+    );
   return (
     <Page>
       <Pill
@@ -291,29 +334,34 @@ export function Composer({ route, navigation: n }: any) {
           Generate a draft, then edit and approve each item yourself.
         </Label>
         <Field label="Topic" value={topic} onChangeText={setTopic} />
+        <Label>Language level</Label>
+        <Row style={{ flexWrap: "wrap" }}>
+          {["A1", "A2", "B1", "B2", "C1", "C2"].map((value) => (
+            <Button
+              key={value}
+              title={value}
+              kind={value === level ? "primary" : "secondary"}
+              onPress={() => setLevel(value)}
+            />
+          ))}
+        </Row>
         <Button
-          title="Draft three tasks"
+          title={p.reason ? "Draft one follow-up task" : "Draft three tasks"}
           kind="secondary"
-          busy={busy}
-          disabled={!topic.trim() || items.length > 17}
+          busy={generating}
+          disabled={
+            busy || generating || topic.trim().length < 2 || items.length >= 20
+          }
           onPress={async () => {
-            setBusy(true);
+            setGenerating(true);
             setError(null);
             try {
-              const draft = await send("/ai/items", {
-                topic,
-                count: 3,
-                kinds: ["read", "choice", "fill"],
-                level: "A1",
-              });
-              setItems([
-                ...items,
-                ...draft.items.map((i: Item) => ({ ...i, reviewed: false })),
-              ]);
+              const draft = await send("/ai/items", generationRequest(3));
+              importDraft(draft.items);
             } catch (e) {
               setError(e);
             } finally {
-              setBusy(false);
+              setGenerating(false);
             }
           }}
         />
@@ -327,23 +375,26 @@ export function Composer({ route, navigation: n }: any) {
         <Button
           title="Queue AI draft"
           kind="secondary"
-          disabled={busy || !topic.trim() || !!generationJob}
+          disabled={
+            busy ||
+            generating ||
+            topic.trim().length < 2 ||
+            items.length >= 20 ||
+            !!generationJob
+          }
           onPress={async () => {
-            setBusy(true);
+            setGenerating(true);
             setError(null);
             try {
               const job = await send("/ai/jobs", {
                 client_uuid: Crypto.randomUUID(),
-                topic,
-                count: 4,
-                kinds: ["choice", "read"],
-                level: "A1",
+                ...generationRequest(4),
               });
               setGenerationJob(job.id);
             } catch (e) {
               setError(e);
             } finally {
-              setBusy(false);
+              setGenerating(false);
             }
           }}
         />
@@ -351,22 +402,14 @@ export function Composer({ route, navigation: n }: any) {
           <Button
             title="Check queued draft"
             kind="secondary"
-            disabled={busy}
+            disabled={busy || generating || items.length >= 20}
             onPress={async () => {
-              setBusy(true);
+              setGenerating(true);
               setError(null);
               try {
                 const job = await get(`/ai/jobs/${generationJob}`);
                 if (job.status === "completed") {
-                  setItems((old) =>
-                    [
-                      ...old,
-                      ...job.items.map((i: Item) => ({
-                        ...i,
-                        reviewed: false,
-                      })),
-                    ].slice(0, 20),
-                  );
+                  importDraft(job.items);
                   setGenerationJob("");
                 } else if (job.status === "failed") {
                   setGenerationJob("");
@@ -380,7 +423,7 @@ export function Composer({ route, navigation: n }: any) {
               } catch (e) {
                 setError(e);
               } finally {
-                setBusy(false);
+                setGenerating(false);
               }
             }}
           />
@@ -430,6 +473,7 @@ export function Composer({ route, navigation: n }: any) {
         busy={busy}
         disabled={
           saveUncertain ||
+          generating ||
           loading ||
           !title.trim() ||
           !items.length ||
@@ -487,6 +531,14 @@ function ItemEditor({
         <Pill text={`TASK ${index + 1} · ${item.kind}`} />
         <Button title="Remove task" kind="quiet" onPress={remove} />
       </Row>
+      {item.passage !== undefined && (
+        <Field
+          label="Reading passage"
+          value={item.passage}
+          onChangeText={(value) => update("passage", value)}
+          multiline
+        />
+      )}
       {["read", "listen"].includes(item.kind) ? (
         <Field
           label={
@@ -561,7 +613,10 @@ function ItemEditor({
                 change({
                   ...item,
                   options: item.options?.slice(0, -1),
-                  correct: 0,
+                  correct:
+                    item.correct === (item.options?.length || 0) - 1
+                      ? undefined
+                      : item.correct,
                   reviewed: false,
                 })
               }

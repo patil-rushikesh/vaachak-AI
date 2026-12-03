@@ -320,6 +320,12 @@ def attention(conn: sqlite3.Connection, class_id: int, teacher_id: int) -> list[
                     return
                 if state["status"] == "resolved" and latest <= state["evidence_id"]:
                     return
+            linked_assignment = None
+            if state and state["status"] == "open" and state["assignment_id"]:
+                linked_assignment = conn.execute(
+                    "SELECT id FROM assignments WHERE id=? AND class_id=? AND archived=0",
+                    (state["assignment_id"], class_id),
+                ).fetchone()
             evidence_ids = [
                 a[0]
                 for a in conn.execute(
@@ -334,8 +340,8 @@ def attention(conn: sqlite3.Connection, class_id: int, teacher_id: int) -> list[
                     "policy_version": "skill-review-v1",
                     "reason": reason,
                     "why": why,
-                    "action": action,
-                    "action_label": label,
+                    "action": "review" if linked_assignment else action,
+                    "action_label": "Review existing follow-up" if linked_assignment else label,
                     "detail": detail or {},
                     "severity": severity,
                 }

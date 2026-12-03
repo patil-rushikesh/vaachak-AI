@@ -385,6 +385,10 @@ test("composer all task editors, validation, option controls and draft persisten
   await button(page, "Save draft").click();
   await expect(page.getByText(/Draft saved/)).toBeVisible();
   await button(page, "Remove task").last().click();
+  await page.getByLabel("Due date (optional)").fill("2027-02-30");
+  await button(page, "Publish assignment").click();
+  await expect(page.getByText("Enter a date in YYYY-MM-DD format.")).toBeVisible();
+  await page.getByLabel("Due date (optional)").fill("2028-02-29");
   await button(page, "Publish assignment").click();
   await expect(
     page.getByRole("heading", { name: "Editor class" }),

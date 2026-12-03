@@ -250,6 +250,13 @@ def test_insight_snooze_resolve_and_followup(client, world):
         headers=world["t"],
         json={"title": "Follow-up", "student_id": uid, "items": [QUIZ]},
     ).json()
+    opened = client.post(url, headers=world["t"], json={
+        "student_id": uid, "reason": "never_started", "status": "open",
+        "assignment_id": a["id"],
+    })
+    assert opened.status_code == 200
+    flags = client.get(f"/api/classes/{cid}/attention", headers=world["t"]).json()["rows"]
+    assert next(row for row in flags if row["student_id"] == uid)["action"] == "review"
     r = client.post(
         url,
         headers=world["t"],

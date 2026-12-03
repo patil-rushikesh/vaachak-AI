@@ -35,13 +35,21 @@ test("live teacher AI generation, queued draft and human approval gate", async (
   await page
     .getByLabel("Topic", { exact: true })
     .fill("Introducing yourself politely");
+  const immediate = page.waitForResponse(
+    (r) => r.url().endsWith("/api/ai/items") && r.request().method() === "POST",
+    { timeout: 90000 },
+  );
   await page
     .getByRole("button", { name: "Draft three tasks", exact: true })
     .click();
-  await expect(page.getByRole("switch", { name: /Approve task/ })).toHaveCount(
-    3,
-    { timeout: 90000 },
-  );
+  const response = await immediate;
+  expect(response.ok()).toBeTruthy();
+  const draft = await response.json();
+  expect(draft.asked_for).toBe(3);
+  expect(draft.items.length).toBeGreaterThan(0);
+  expect(draft.items.length).toBeLessThanOrEqual(3);
+  const approvals = page.getByRole("switch", { name: /Approve task/ });
+  await expect(approvals).toHaveCount(draft.items.length);
   await expect(
     page.getByRole("button", { name: "Publish assignment", exact: true }),
   ).toBeDisabled();
@@ -49,12 +57,26 @@ test("live teacher AI generation, queued draft and human approval gate", async (
     .getByRole("button", { name: "Queue AI draft", exact: true })
     .click();
   await expect(async () => {
-    await page
-      .getByRole("button", { name: "Check queued draft", exact: true })
-      .click();
-    await expect(
-      page.getByRole("switch", { name: /Approve task/ }),
-    ).toHaveCount(7);
+    const [checked] = await Promise.all([
+      page.waitForResponse(
+        (r) =>
+          /\/api\/ai\/jobs\/[^/]+$/.test(r.url()) &&
+          r.request().method() === "GET",
+      ),
+      page
+        .getByRole("button", { name: "Check queued draft", exact: true })
+        .click(),
+    ]);
+    const job = await checked.json();
+    expect(job.status).toBe("completed");
+    expect(job.items.length).toBeGreaterThan(0);
+    expect(job.items.length).toBeLessThanOrEqual(4);
+    const all = [...draft.items, ...job.items];
+    const stems = all.map((i) =>
+      (i.prompt || i.text || i.answer).trim().toLowerCase(),
+    );
+    expect(new Set(stems).size).toBe(all.length);
+    await expect(approvals).toHaveCount(all.length);
   }).toPass({ timeout: 90000, intervals: [1000, 3000, 5000] });
   await expect(
     page.getByRole("button", { name: "Publish assignment", exact: true }),

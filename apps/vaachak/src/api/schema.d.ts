@@ -1836,6 +1836,8 @@ export interface components {
             text?: string | null;
             /** Prompt */
             prompt?: string | null;
+            /** Passage */
+            passage?: string | null;
             /** Words */
             words?: string[] | null;
             /** Answer */

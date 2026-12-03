@@ -28,6 +28,7 @@ class ItemIn(BaseModel):
     kind: Literal["read", "free", "build", "choice", "fill", "listen"]
     text: str | None = Field(default=None, max_length=300)
     prompt: str | None = Field(default=None, max_length=300)
+    passage: str | None = Field(default=None, max_length=2000)
     words: list[str] | None = Field(default=None, max_length=20)
     answer: str | None = Field(default=None, max_length=300)
     options: list[str] | None = Field(default=None, max_length=6)
@@ -119,6 +120,8 @@ def clean_item(i: ItemIn) -> dict:
     import skills
 
     out = _clean_item(i)
+    if i.passage and i.passage.strip():
+        out["passage"] = i.passage.strip()
     if any(
         code not in skills.SKILLS or skills.is_accent_only(code) for code in i.skill_ids
     ):

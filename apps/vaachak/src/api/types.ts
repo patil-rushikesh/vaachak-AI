@@ -8,6 +8,7 @@ export type Item = {
   kind: "read" | "free" | "build" | "choice" | "fill" | "listen";
   text?: string;
   prompt?: string;
+  passage?: string;
   words?: string[];
   options?: string[];
   answer?: string;

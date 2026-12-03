@@ -364,17 +364,20 @@ export function Insights({ route, navigation: n }: any) {
                       n.navigate("Student", { classId: id, id: r.student_id })
                     }
                   />
-                  <Button
-                    title="Set a follow-up"
-                    onPress={() =>
-                      n.navigate("Composer", {
-                        classId: id,
-                        studentId: r.student_id,
-                        reason: r.reason,
-                        topic: r.detail?.label || "",
-                      })
-                    }
-                  />
+                  {["assign", "practise"].includes(r.action) && (
+                    <Button
+                      title="Set a follow-up"
+                      onPress={() =>
+                        n.navigate("Composer", {
+                          classId: id,
+                          studentId: r.student_id,
+                          reason: r.reason,
+                          followUpFocus: r.why,
+                          topic: r.detail?.label || "",
+                        })
+                      }
+                    />
+                  )}
                 </Row>
                 <Row>
                   <Confirm
@@ -499,7 +502,20 @@ export function Student({ route, navigation: n }: any) {
             </Label>
             <Button
               title="Set personal follow-up"
-              onPress={() => n.navigate("Composer", { classId, studentId: id })}
+              onPress={() =>
+                n.navigate("Composer", {
+                  classId,
+                  studentId: id,
+                  followUpFocus: d.recent
+                    .slice(0, 4)
+                    .map((a: any) =>
+                      [a.assignment, a.kind, a.target]
+                        .filter(Boolean)
+                        .join(" · "),
+                    )
+                    .join("\n"),
+                })
+              }
             />
             <Title small>Recent evidence</Title>
             {d.recent.map((a: any) => (
@@ -538,6 +554,7 @@ export function Assignment({ route, navigation: n }: any) {
             {d.items.map((item: any, i: number) => (
               <Card key={i}>
                 <Pill text={item.kind} />
+                {item.passage && <Label>{item.passage}</Label>}
                 <Label>
                   {item.prompt || item.text || item.words?.join(" ")}
                 </Label>

@@ -16351,6 +16351,18 @@
             ],
             "title": "Prompt"
           },
+          "passage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passage"
+          },
           "words": {
             "anyOf": [
               {

@@ -443,6 +443,7 @@ function Task({
           }[item.kind]
         }
       />
+      {item.passage && <Card><Title small>Reading passage</Title><Label>{item.passage}</Label></Card>}
       {item.kind === "listen" ? (
         <>
           <Title small>What did you hear?</Title>

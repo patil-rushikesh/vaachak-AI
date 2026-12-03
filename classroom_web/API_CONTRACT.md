@@ -599,7 +599,9 @@ previously auto-approved teacher notes back to draft and removes orphaned privat
 - Items come back **already validated** — malformed drafts are dropped, so `items.length` may be
   less than `asked_for`. Show that honestly.
 - `503` if no AI key is configured; `502` if the model produced nothing usable.
-- Items arrive in full authoring shape, **with `correct` and `explain`**.
+- Omit `kinds` to let the generator choose task formats for the topic and level. The immediate and queued endpoints use the same generation rules.
+- Generated multiple-choice questions have four choices. Quiz items include `correct` and `explain` in the teacher response. Learners receive the answer and explanation after submitting their choice.
+- Reading comprehension questions carry their shared source text in each item's `passage` field so individual tasks can also be played offline.
 
 **This is a draft, not content.** The product rule, which the frontend must preserve: a teacher
 reviews every item before it is saved. The web client marks each as an unchecked draft and refuses
