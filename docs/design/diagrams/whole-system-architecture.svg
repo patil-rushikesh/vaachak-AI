@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1170" viewBox="0 0 1800 1170" role="img" aria-labelledby="title desc"><title id="title">VaachakAI whole-system architecture</title><desc id="desc">Device, application server, persistence, AI providers, and deployment operations for the Expo and FastAPI implementation.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#42586b"/></marker></defs>
+<rect x="0" y="0" width="1800" height="1170" rx="0" fill="#fafbfc" stroke="none"/>
+<text x="44" y="58" font-family="Arial, sans-serif" font-size="40" font-weight="700" fill="#112e40">VaachakAI  /  Whole-system architecture</text>
+<text x="45" y="94" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#33485b">How a practice turn moves from the Expo client to local coaching, durable classroom evidence or a teacher-reviewed draft.</text>
+<rect x="42" y="134" width="482" height="745" rx="16" fill="#ecf6f2" stroke="#d3dce0"/>
+<text x="62" y="170" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#1a7167">Device &amp; user experience</text>
+<text x="62" y="195" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Expo SDK 57  ·  React Native  ·  TypeScript</text>
+<rect x="620" y="134" width="572" height="745" rx="16" fill="#edf3fb" stroke="#d3dce0"/>
+<text x="640" y="170" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#295a8d">Classroom application server</text>
+<text x="640" y="195" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">FastAPI  ·  one Render container with an inline runner</text>
+<rect x="1288" y="134" width="470" height="745" rx="16" fill="#faf4e9" stroke="#d3dce0"/>
+<text x="1308" y="170" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#865a24">Persistence &amp; integrations</text>
+<text x="1308" y="195" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Hosted services and their data responsibilities</text>
+<rect x="62" y="223" width="442" height="96" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="63" y="235" width="4" height="72" rx="10" fill="#1a7167" stroke="none"/>
+<text x="80" y="252" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Web &amp; native entry</text>
+<text x="80" y="279" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Vercel serves the Expo web bundle to browsers.</text>
+<text x="80" y="301" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Android and iOS use the same feature screens.</text>
+<rect x="62" y="345" width="442" height="124" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="63" y="357" width="4" height="100" rx="10" fill="#1a7167" stroke="none"/>
+<text x="80" y="374" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Router, identity &amp; network client</text>
+<text x="80" y="401" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Guest sample; role-specific learner and teacher routes.</text>
+<text x="80" y="423" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Web token in tab memory; native token in SecureStore.</text>
+<text x="80" y="445" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">React Query cache and HTTP client handle API calls.</text>
+<rect x="62" y="493" width="442" height="118" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="63" y="505" width="4" height="94" rx="10" fill="#1a7167" stroke="none"/>
+<text x="80" y="522" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Classroom &amp; course screens</text>
+<text x="80" y="549" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Learner: classes, lessons, Player, review and goals.</text>
+<text x="80" y="571" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Teacher: Composer, courses, teaching notes and insights.</text>
+<text x="80" y="593" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Assessed work uses the authenticated API path above.</text>
+<rect x="62" y="640" width="442" height="210" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="63" y="652" width="4" height="186" rx="10" fill="#1a7167" stroke="none"/>
+<text x="80" y="669" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Reply Studio &amp; Conversation Rehearsal</text>
+<text x="80" y="696" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Guest or learner → draft → cue → revise or rehearse.</text>
+<text x="80" y="718" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Temporary takes support local recording and replay.</text>
+<text x="80" y="740" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Only typed rehearsal turns enter model inference.</text>
+<text x="80" y="762" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b"></text>
+<text x="80" y="784" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Default: available browser model or bundled guidance.</text>
+<text x="80" y="806" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Opt-in localhost build: Ollama on 127.0.0.1:11434.</text>
+<text x="80" y="828" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Studio activities do not create scored attempts.</text>
+<rect x="667" y="223" width="502" height="106" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="668" y="235" width="4" height="82" rx="10" fill="#295a8d" stroke="none"/>
+<text x="685" y="252" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">API ingress &amp; authorization</text>
+<text x="685" y="279" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">CORS, bearer sessions, role and resource ownership checks.</text>
+<text x="685" y="301" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Request IDs, rate controls and sanitized error responses.</text>
+<rect x="667" y="355" width="502" height="105" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="668" y="367" width="4" height="81" rx="10" fill="#295a8d" stroke="none"/>
+<text x="685" y="384" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Classroom, curriculum &amp; growth</text>
+<text x="685" y="411" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Membership, courses, lessons, assignments, versioned notes,</text>
+<text x="685" y="433" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">personal sessions, goals and revision-checked editor drafts.</text>
+<rect x="667" y="486" width="502" height="147" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="668" y="498" width="4" height="123" rx="10" fill="#295a8d" stroke="none"/>
+<text x="685" y="515" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Assessment, feedback &amp; evidence</text>
+<text x="685" y="542" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Reserve learner submission UUID; validate task version.</text>
+<text x="685" y="564" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Grade quizzes by rule; use transcript-based feedback for speech.</text>
+<text x="685" y="586" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Retrieve published teaching context for eligible AI coaching.</text>
+<text x="685" y="608" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Commit result and provenance; scored evidence powers insights.</text>
+<rect x="667" y="663" width="502" height="186" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="668" y="675" width="4" height="162" rx="10" fill="#295a8d" stroke="none"/>
+<text x="685" y="692" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Teacher generation &amp; publication</text>
+<text x="685" y="719" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Immediate draft or durable queued job with payload identity.</text>
+<text x="685" y="741" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Reserve the shared rolling budget before provider calls.</text>
+<text x="685" y="763" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Inline runner leases SQL jobs, validates items and records status.</text>
+<text x="685" y="785" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Composer imports items; teacher edits and reviews each task.</text>
+<text x="685" y="807" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Publishing creates an assignment or lesson for learners.</text>
+<rect x="1308" y="223" width="430" height="93" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="1309" y="235" width="4" height="69" rx="10" fill="#865a24" stroke="none"/>
+<text x="1326" y="252" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Optional SMTP</text>
+<text x="1326" y="279" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Password-recovery email when configured.</text>
+<rect x="1308" y="343" width="430" height="121" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="1309" y="355" width="4" height="97" rx="10" fill="#865a24" stroke="none"/>
+<text x="1326" y="372" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Neon PostgreSQL</text>
+<text x="1326" y="399" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Accounts, sessions, content, memberships and drafts.</text>
+<text x="1326" y="421" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Attempts, submission IDs, transcription metadata,</text>
+<text x="1326" y="443" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">review evidence, generation budgets and leased jobs.</text>
+<rect x="1308" y="495" width="430" height="115" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="1309" y="507" width="4" height="91" rx="10" fill="#865a24" stroke="none"/>
+<text x="1326" y="524" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Private S3-compatible audio storage</text>
+<text x="1326" y="551" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Reference recordings, uploaded attempts and previews.</text>
+<text x="1326" y="573" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">AudioStore resolves objects after API authorization.</text>
+<text x="1326" y="595" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Local development uses a filesystem directory.</text>
+<rect x="1308" y="668" width="430" height="148" rx="10" fill="white" stroke="#cdd8df"/>
+<rect x="1309" y="680" width="4" height="124" rx="10" fill="#865a24" stroke="none"/>
+<text x="1326" y="697" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#132e40">Groq inference</text>
+<text x="1326" y="724" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Speech transcription for eligible uploaded recordings.</text>
+<text x="1326" y="746" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Optional text coaching and teacher item generation.</text>
+<text x="1326" y="768" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">Provider keys stay in the server environment.</text>
+<text x="1326" y="790" font-family="Arial, sans-serif" font-size="15.7" font-weight="400" fill="#33485b">A missing transcript can leave an attempt ungraded.</text>
+<path d="M283 319 V345" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M283 493 V469" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M62 421 H52 V733 H62" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M504 404 H563 V263 H667" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<text x="571" y="352" font-family="Arial, sans-serif" font-size="15" font-weight="700" fill="#295a8d">HTTPS</text>
+<text x="525" y="445" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#33485b">JSON or</text>
+<text x="525" y="464" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#33485b">multipart</text>
+<path d="M667 286 H642 V733" fill="none" stroke="#42586b" stroke-width="2.2"  />
+<path d="M642 405 H667" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M642 550 H667" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M642 733 H667" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M1169 257 H1308" fill="none" stroke="#42586b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M1169 405 H1308" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M1169 530 H1207 V444 H1308" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M1169 720 H1198 V456 H1308" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M1169 568 H1308" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<path d="M1169 607 H1230 V687 H1308" fill="none" stroke="#42586b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<path d="M1169 767 H1308" fill="none" stroke="#42586b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<rect x="42" y="906" width="1716" height="218" rx="14" fill="#ffffff" stroke="#cfd8dd"/>
+<text x="63" y="941" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#112e40">Deployment, recovery &amp; repository boundaries</text>
+<text x="63" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#295a8d">Runtime &amp; release</text>
+<text x="63" y="1011" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">GitHub Actions verifies frontend, backend,</text>
+<text x="63" y="1034" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">PostgreSQL, database policies and Dart libraries.</text>
+<text x="63" y="1057" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Render blueprint gates API deploys on passing checks.</text>
+<text x="501" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#295a8d">Operational checks</text>
+<text x="501" y="1011" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">/api/ready probes DB, schema metadata, writable</text>
+<text x="501" y="1034" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">storage and media tooling. Provider configuration</text>
+<text x="501" y="1057" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">is reported separately from inference success.</text>
+<text x="945" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#295a8d">Failure &amp; offline behavior</text>
+<text x="945" y="1011" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Public quizzes can be cached. Pending attempt IDs</text>
+<text x="945" y="1034" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">support status reconciliation after a lost response.</text>
+<text x="945" y="1057" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Local AI timeouts fall back to bundled cues.</text>
+<text x="1370" y="981" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#295a8d">Local &amp; retained stacks</text>
+<text x="1370" y="1011" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">SQLite can replace PostgreSQL locally.</text>
+<text x="1370" y="1034" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Compose supports a separate worker.</text>
+<text x="1370" y="1057" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">Retained Dart and Supabase components</text>
+<text x="1370" y="1080" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#33485b">are outside the Expo/FastAPI runtime.</text>
+<text x="45" y="1152" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#33485b">Repository baseline 8176522  ·  Configured topology</text>
+<path d="M980 1147 h48" fill="none" stroke="#42586b" stroke-width="2.2"  marker-end="url(#arrow)"/>
+<text x="1040" y="1152" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#33485b">Application or data access</text>
+<path d="M1320 1147 h48" fill="none" stroke="#42586b" stroke-width="2.2" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text x="1380" y="1152" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#33485b">Optional provider call</text>
+</svg>

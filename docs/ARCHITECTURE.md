@@ -1,5 +1,7 @@
 # Current application architecture
 
+For the implementation at commit `8176522`, see the [detailed use cases, architecture and sequence diagrams](design/SYSTEM_DIAGRAMS.md).
+
 Source reviewed 15 October 2026 at baseline `10d27c6`. Scope: the deployed Expo/FastAPI application. The [earlier Dart/Supabase design](LEGACY_ARCHITECTURE.md) is a separate retained implementation.
 
 ```mermaid
